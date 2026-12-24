@@ -70,9 +70,9 @@ const BELLS=[['08:30','09:10'],['09:20','10:00'],['10:20','11:00'],['11:10','11:
 const COL=['#8B5CF6','#38BDF8','#F59E0B','#34D399','#F472B6','#FB7185','#A3E635','#22D3EE'];
 const TYPES=['Работа на уроке','Домашняя работа','Самостоятельная работа','Контрольная работа','Диктант','Тест','Ответ у доски','Проект','Практическая работа','Другое'];
 const ST={new:'Новое',progress:'В процессе',done:'Выполнено',postponed:'Отложено'},STORES=['subjects','lessons','homework','grades'];
-const S={subjects:[],lessons:[],homework:[],grades:[]};let idb=null,tab='home',hf='active',day=(d=>d>=1&&d<=5?d-1:0)(new Date().getDay());
+const VER='1.0.0',DBV=1;const S={subjects:[],lessons:[],homework:[],grades:[]};let idb=null,tab='home',hf='active',day=(d=>d>=1&&d<=5?d-1:0)(new Date().getDay());
 /* --- хранилище: IndexedDB --- */
-const open=()=>new Promise(res=>{try{const r=indexedDB.open('schoolos',1);r.onupgradeneeded=()=>STORES.forEach(n=>r.result.createObjectStore(n,{keyPath:'id'}));r.onsuccess=()=>{idb=r.result;res()};r.onerror=()=>res()}catch(e){res()}});
+const open=()=>new Promise(res=>{try{const r=indexedDB.open('schoolos',DBV);r.onupgradeneeded=e=>{const db=r.result;if(e.oldVersion<1)STORES.forEach(n=>db.createObjectStore(n,{keyPath:'id'}));/* новые версии БД: if(e.oldVersion<2){...} — данные не удаляются */};r.onsuccess=()=>{idb=r.result;res()};r.onerror=()=>res()}catch(e){res()}});
 const all=n=>new Promise(res=>{try{const q=idb.transaction(n).objectStore(n).getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>res([])}catch(e){res([])}});
 function put(n,o){const i=S[n].findIndex(x=>x.id===o.id);i<0?S[n].push(o):S[n][i]=o;if(idb)try{idb.transaction(n,'readwrite').objectStore(n).put(o)}catch(e){}}
 function del(n,id){S[n]=S[n].filter(x=>x.id!==id);if(idb)try{idb.transaction(n,'readwrite').objectStore(n).delete(id)}catch(e){}}
@@ -119,9 +119,11 @@ function fGrade(){if(!act().length)return need();const vs=n=>`<select name="${n}
 sheet(`<h3>Новая оценка</h3><form data-f="grade"><label>Предмет<select name="subjectId">${opts(act())}</select></label><label>Тип работы<select name="type">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label><label>Дата<input type="date" name="date" value="${today()}"></label><label id="g1">Оценка${vs('v')}</label><div id="g2" hidden><label>За текст${vs('vt')}</label><label>За грамматику${vs('vg')}</label></div><button class="pr">Сохранить</button></form>`)}
 function fSub(id){const s=sub(id)||{name:'',color:COL[S.subjects.length%COL.length]},g=id?S.grades.filter(x=>x.subjectId===id):[];
 sheet(`<h3>${id?'Предмет':'Новый предмет'}</h3>${id?`<p class="sm">Средний балл: ${fmt(avg(g))} · оценок: ${g.length} · заданий: ${S.homework.filter(h=>h.subjectId===id).length}</p>`:''}<form data-f="sub"><input type="hidden" name="id" value="${id||''}"><label>Название<input name="name" required value="${esc(s.name)}"></label><label>Учитель<input name="teacher" value="${esc(s.teacher)}"></label><label>Цвет<input type="color" name="color" value="${s.color}"></label><button class="pr">Сохранить</button>${id?`<button type="button" class="sec" data-a="archsub" data-id="${id}">${s.archived?'Вернуть из архива':'Архивировать'}</button><button type="button" class="dg" data-a="delsub" data-id="${id}">Удалить полностью</button>`:''}</form>`)}
-const fSettings=()=>sheet(`<h3>Предметы</h3>${S.subjects.map(s=>`<div class="c row" data-a="sub" data-id="${s.id}"><i class="dot" style="background:${s.color}"></i><b class="g">${esc(s.name)}</b>${s.archived?'<span class="tag">архив</span>':''}</div>`).join('')}<button class="sec" data-a="addsub">+ Предмет</button><h3 style="margin-top:20px">Данные</h3><button class="sec" data-a="export">Экспорт (JSON)</button><button class="sec" data-a="import">Импорт</button><p class="sm">Данные хранятся только в этом браузере (IndexedDB). Делайте экспорт, чтобы не потерять их.</p>`);
+const fSettings=()=>sheet(`<h3>Предметы</h3>${S.subjects.map(s=>`<div class="c row" data-a="sub" data-id="${s.id}"><i class="dot" style="background:${s.color}"></i><b class="g">${esc(s.name)}</b>${s.archived?'<span class="tag">архив</span>':''}</div>`).join('')}<button class="sec" data-a="addsub">+ Предмет</button><h3 style="margin-top:20px">Данные</h3><button class="sec" data-a="export">Экспорт (JSON)</button><button class="sec" data-a="import">Импорт</button><p class="sm">Данные хранятся только в этом браузере (IndexedDB). Делайте экспорт, чтобы не потерять их.</p><p class="sm">Версия ${VER}</p>`);
 /* --- действия --- */
-const A={tab:el=>{tab=el.dataset.id;render()},day:el=>{day=+el.dataset.id;render()},hf:el=>{hf=el.dataset.id;render()},
+let swReg=null,wantReload=false;
+async function showUpd(){let m={};try{m=await(await fetch('version.json',{cache:'no-store'})).json()}catch(e){}document.querySelector('#upd')?.remove();document.body.insertAdjacentHTML('beforeend',`<div id="upd" class="c" style="position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:20;border:1px solid var(--ac);background:#181421"><b>Доступна новая версия${m.version?' '+esc(m.version):''}</b><div class="sm">${esc(m.notes||'Ваши данные сохранятся.')}</div><div class="row"><button class="pr" data-a="doupd">Обновить</button><button class="sec" data-a="later">Позже</button></div></div>`)}
+const A={doupd:()=>{wantReload=true;swReg?.waiting?.postMessage('skip')},later:()=>document.querySelector('#upd')?.remove(),tab:el=>{tab=el.dataset.id;render()},day:el=>{day=+el.dataset.id;render()},hf:el=>{hf=el.dataset.id;render()},
 lesson:el=>fLesson(el.dataset.id),hw:el=>fHw(el.dataset.id),sub:el=>fSub(el.dataset.id),close:closeSheet,settings:fSettings,
 fav:el=>{const h=S.homework.find(x=>x.id===el.dataset.id);put('homework',{...h,fav:!h.fav});render()},
 fab:()=>sheet('<h3>Быстрое добавление</h3><button class="sec" data-a="addhw">Домашнее задание</button><button class="sec" data-a="addgr">Оценка</button><button class="sec" data-a="addles">Урок в расписание</button><button class="sec" data-a="addsub">Предмет</button>'),
@@ -143,7 +145,12 @@ grade:f=>{const w=uid(),b={workId:w,subjectId:f.subjectId,type:f.type,date:f.dat
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||(el.dataset.a==='close'&&e.target!==el))return;A[el.dataset.a]?.(el)});
 document.addEventListener('submit',e=>{e.preventDefault();H[e.target.dataset.f](Object.fromEntries(new FormData(e.target)))});
 document.addEventListener('change',e=>{if(e.target.name==='type'){const d=e.target.value==='Диктант';$('#g1').hidden=d;$('#g2').hidden=!d}});
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)addEventListener('load',async()=>{try{swReg=await navigator.serviceWorker.register('sw.js');
+if(swReg.waiting&&navigator.serviceWorker.controller)showUpd();
+swReg.addEventListener('updatefound',()=>{const w=swReg.installing;w?.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)showUpd()})});
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(wantReload)location.reload()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)swReg.update().catch(()=>{})});
+swReg.update().catch(()=>{})}catch(e){}});
 try{navigator.storage?.persist?.()}catch(e){}
 (async()=>{await open();if(idb)for(const n of STORES)S[n]=await all(n);render()})();
 </script></body></html>
