@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>SchoolOS</title>
+<meta name="claude:search" content="SchoolOS — личный школьный органайзер: расписание на неделю, домашние задания с избранным и просрочкой, оценки по пятибалльной шкале (диктант с двумя оценками), средний балл и статистика. Тёмный минималистичный интерфейс для iPhone, данные хранятся в браузере.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#111018">
+<meta name="apple-mobile-web-app-title" content="SchoolOS">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#111018;--card:#201B2B;--ac:#8B5CF6;--ac2:#C4B5FD;--tx:#fff;--tx2:#9893A5;--line:#2d2740;--bad:#F87171;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,"SF Pro Text",system-ui,sans-serif}
+[hidden]{display:none!important}
+#app{display:flex;flex-direction:column;height:100%}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 2px}
+header b{font-size:22px}
+.gear{background:none;border:0;color:var(--tx2);font-size:24px}
+#main{flex:1;overflow-y:auto;padding:6px 16px 90px}
+nav{display:flex;background:#181421;border-top:1px solid var(--line)}
+nav button{flex:1;background:none;border:0;color:var(--tx2);padding:8px 0 6px;font-size:11px;transition:color .2s}
+nav button span{display:block;font-size:20px}
+nav button.on{color:var(--ac)}
+.c{background:var(--card);border-radius:14px;padding:12px;margin:8px 0;animation:up .25s both}
+.row{display:flex;align-items:center;gap:12px}
+.g{flex:1;min-width:0}
+.tm{width:46px;font-weight:600;font-variant-numeric:tabular-nums}
+small,.sm{color:var(--tx2);font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ac2);flex:none}
+.pills,.chips{display:flex;gap:6px;margin:6px 0}
+.pills button,.chips button{flex:1;padding:9px 0;border:0;border-radius:10px;background:var(--card);color:var(--tx2);font-weight:600;transition:background .2s}
+.pills .on,.chips .on{background:var(--ac);color:#fff}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;background:var(--line);color:var(--ac2);margin-top:4px}
+.tag.bad{background:#4a1d28;color:var(--bad)}
+.dn{text-decoration:line-through;color:var(--tx2)}
+.star{background:none;border:0;font-size:26px;color:#4a4458}.star.on{color:#FBBF24}
+.em{color:var(--tx2);text-align:center;margin:28px 0}
+h3{margin:14px 0 4px;font-size:15px;color:var(--tx2)}
+#fab{position:fixed;right:18px;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:30px;box-shadow:0 6px 20px #8B5CF688}
+.ov{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;z-index:9;animation:fi .2s}
+.sh{background:#181421;width:100%;max-height:88%;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:sl .25s}
+.sh h3{color:var(--tx);font-size:18px;margin-top:0}
+label{display:block;color:var(--tx2);font-size:13px;margin:10px 0}
+input,select,textarea{display:block;width:100%;margin-top:4px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:#fff;font-size:16px}
+input[type=color]{height:44px;padding:3px}
+.ck{display:flex;gap:8px;align-items:center}.ck input{width:auto;margin:0}
+.pr,.sec,.dg{display:block;width:100%;padding:13px;border:0;border-radius:12px;font-size:16px;font-weight:600;margin-top:10px;color:#fff}
+.pr{background:var(--ac)}.sec{background:var(--card)}.dg{background:#4a1d28;color:var(--bad)}
+.big{font-size:38px;font-weight:700}
+.bars{display:flex;gap:10px;align-items:flex-end;height:110px}
+.bars div{flex:1;text-align:center;font-size:12px;color:var(--tx2)}
+.bars i{display:block;background:var(--ac);border-radius:6px 6px 0 0;margin-bottom:4px}
+.pb{height:8px;border-radius:4px;background:var(--line);margin-top:8px}.pb i{display:block;height:100%;border-radius:4px}
+.gv{display:inline-block;min-width:28px;text-align:center;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--line);margin-left:6px}
+@keyframes up{from{opacity:0;transform:translateY(8px)}}@keyframes fi{from{opacity:0}}@keyframes sl{from{transform:translateY(40px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="app"><header><b>SchoolOS</b><button class="gear" data-a="settings" aria-label="Настройки">⚙</button></header><div id="main"></div>
+<nav><button data-a="tab" data-id="home"><span>⌂</span>Главная</button><button data-a="tab" data-id="sched"><span>▦</span>Расписание</button><button data-a="tab" data-id="hw"><span>✓</span>Задания</button><button data-a="tab" data-id="stats"><span>◔</span>Оценки</button></nav></div>
+<button id="fab" data-a="fab" aria-label="Добавить">+</button>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>iso(new Date());
+const BELLS=[['08:30','09:10'],['09:20','10:00'],['10:20','11:00'],['11:10','11:50'],['12:05','12:45'],['12:55','13:35']],DAYS=['ПН','ВТ','СР','ЧТ','ПТ'];
+const COL=['#8B5CF6','#38BDF8','#F59E0B','#34D399','#F472B6','#FB7185','#A3E635','#22D3EE'];
+const TYPES=['Работа на уроке','Домашняя работа','Самостоятельная работа','Контрольная работа','Диктант','Тест','Ответ у доски','Проект','Практическая работа','Другое'];
+const ST={new:'Новое',progress:'В процессе',done:'Выполнено',postponed:'Отложено'},STORES=['subjects','lessons','homework','grades'];
+const S={subjects:[],lessons:[],homework:[],grades:[]};let idb=null,tab='home',hf='active',day=(d=>d>=1&&d<=5?d-1:0)(new Date().getDay());
+/* --- хранилище: IndexedDB --- */
+const open=()=>new Promise(res=>{try{const r=indexedDB.open('schoolos',1);r.onupgradeneeded=()=>STORES.forEach(n=>r.result.createObjectStore(n,{keyPath:'id'}));r.onsuccess=()=>{idb=r.result;res()};r.onerror=()=>res()}catch(e){res()}});
+const all=n=>new Promise(res=>{try{const q=idb.transaction(n).objectStore(n).getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>res([])}catch(e){res([])}});
+function put(n,o){const i=S[n].findIndex(x=>x.id===o.id);i<0?S[n].push(o):S[n][i]=o;if(idb)try{idb.transaction(n,'readwrite').objectStore(n).put(o)}catch(e){}}
+function del(n,id){S[n]=S[n].filter(x=>x.id!==id);if(idb)try{idb.transaction(n,'readwrite').objectStore(n).delete(id)}catch(e){}}
+const replaceAll=async d=>{STORES.forEach(n=>S[n]=d[n]);if(idb)await new Promise(res=>{const t=idb.transaction(STORES,'readwrite');STORES.forEach(n=>{const s=t.objectStore(n);s.clear();S[n].forEach(o=>s.put(o))});t.oncomplete=t.onerror=res})};
+/* --- помощники --- */
+const sub=id=>S.subjects.find(s=>s.id===id),act=()=>S.subjects.filter(s=>!s.archived),avg=a=>a.length?a.reduce((x,g)=>x+g.value,0)/a.length:null;
+const fmt=n=>n==null?'—':n.toFixed(2).replace('.',','),fd=s=>s.slice(8)+'.'+s.slice(5,7),over=h=>h.status!=='done'&&h.due&&h.due<today();
+const cmp=(a,b)=>(a.due||'9')<(b.due||'9')?-1:1,NO={name:'?',color:'#888'};
+const opts=(a,sel)=>a.map(o=>`<option value="${o.id}"${o.id===sel?' selected':''}>${esc(o.name)}</option>`).join('');
+const sheet=h=>{closeSheet();document.body.insertAdjacentHTML('beforeend',`<div class="ov" data-a="close"><div class="sh">${h}</div></div>`)},closeSheet=()=>document.querySelector('.ov')?.remove(),done=()=>{closeSheet();render()};
+const sure=(el,fn)=>{if(el.dataset.sure)return fn();el.dataset.sure=1;el.textContent='Нажмите ещё раз для подтверждения'};
+const need=()=>sheet('<h3>Сначала добавьте предмет</h3><button class="pr" data-a="addsub">Добавить предмет</button>');
+/* --- карточки --- */
+const lc=l=>{const s=sub(l.subjectId)||NO,b=BELLS[l.n-1],w=S.homework.some(h=>h.subjectId===l.subjectId&&h.status!=='done');return `<div class="c row" data-a="lesson" data-id="${l.id}" style="border-left:4px solid ${s.color}"><div class="tm">${b[0]}<br><small>${b[1]}</small></div><div class="g"><b>${esc(s.name)}</b><div class="sm">${l.room?'каб. '+esc(l.room):'&nbsp;'}</div></div>${w?'<i class="dot" title="Есть задание"></i>':''}</div>`};
+const hc=h=>{const s=sub(h.subjectId)||NO,o=over(h);return `<div class="c row" data-a="hw" data-id="${h.id}" style="border-left:4px solid ${s.color}"><div class="g"><b class="${h.status==='done'?'dn':''}">${h.priority==='high'?'❗ ':''}${esc(h.title)}</b><div class="sm">${esc(s.name)} · ${h.due?'до '+fd(h.due):'без срока'}</div><span class="tag ${o?'bad':''}">${o?'Просрочено · ':''}${ST[h.status]}</span></div><button class="star ${h.fav?'on':''}" data-a="fav" data-id="${h.id}" aria-label="Избранное">★</button></div>`};
+/* --- экраны --- */
+function vHome(){const d=new Date(),wd=d.getDay(),now=d.toTimeString().slice(0,5),ls=wd>=1&&wd<=5?S.lessons.filter(l=>l.day===wd-1).sort((a,b)=>a.n-b.n):[],nx=ls.find(l=>BELLS[l.n-1][1]>now),hw=S.homework.filter(h=>h.status!=='done').sort(cmp).slice(0,5);
+return (S.subjects.length?'':'<div class="c"><b>Добро пожаловать в SchoolOS</b><p class="sm">Начните с предметов, затем заполните расписание.</p><button class="pr" data-a="addsub">Добавить предмет</button></div>')
++`<div class="c row"><div class="g sm">Общий средний балл</div><div class="big">${fmt(avg(S.grades))}</div></div>`
++(nx?'<h3>Ближайший урок</h3>'+lc(nx):'')+'<h3>Сегодня</h3>'+(ls.map(lc).join('')||'<p class="em">Сегодня уроков нет</p>')
++'<h3>Ближайшие задания</h3>'+(hw.map(hc).join('')||'<p class="em">Нет активных заданий</p>')}
+function vSched(){const ls=S.lessons.filter(l=>l.day===day).sort((a,b)=>a.n-b.n),fav=S.homework.filter(h=>h.fav&&h.status!=='done').sort(cmp);
+return `<div class="pills">${DAYS.map((x,i)=>`<button class="${i===day?'on':''}" data-a="day" data-id="${i}">${x}</button>`).join('')}</div>`+(ls.map(lc).join('')||'<p class="em">В этот день уроков нет. Нажмите +, чтобы добавить урок.</p>')+(fav.length?'<h3>★ Избранные задания</h3>'+fav.map(hc).join(''):'')}
+function vHw(){const F={active:'Активные',all:'Все',done:'Готово',fav:'★'};let a=S.homework.slice();
+if(hf==='active')a=a.filter(h=>h.status!=='done');else if(hf==='done')a=a.filter(h=>h.status==='done');else if(hf==='fav')a=a.filter(h=>h.fav&&h.status!=='done');
+return `<div class="chips">${Object.entries(F).map(([k,v])=>`<button class="${k===hf?'on':''}" data-a="hf" data-id="${k}">${v}</button>`).join('')}</div>`+(a.sort(cmp).map(hc).join('')||'<p class="em">Заданий нет</p>')}
+function vStats(){const G=S.grades;if(!G.length)return '<p class="em">Оценок пока нет. Нажмите +, чтобы добавить первую.</p>';
+const dist=[2,3,4,5].map(v=>G.filter(g=>g.value===v).length),mx=Math.max(...dist),per=S.subjects.map(s=>({s,a:avg(G.filter(g=>g.subjectId===s.id))})).filter(x=>x.a!=null),weak=per.filter(x=>x.a<4).sort((a,b)=>a.a-b.a);
+let sm=0,n=0;const dates=[...new Set(G.map(g=>g.date))].sort(),pts=dates.map(d=>{G.filter(g=>g.date===d).forEach(g=>{sm+=g.value;n++});return sm/n}),xy=pts.map((v,i)=>(pts.length>1?5+i*290/(pts.length-1):150)+','+(70-(v-2)*20)).join(' ');
+const hist=dates.slice().reverse().map(d=>'<h3>'+fd(d)+'</h3>'+[...new Set(G.filter(g=>g.date===d).map(g=>g.workId))].map(w=>{const gs=G.filter(g=>g.workId===w),s=sub(gs[0].subjectId)||NO;return `<div class="c row" data-a="work" data-id="${w}" style="border-left:4px solid ${s.color}"><div class="g"><b>${esc(s.name)}</b><div class="sm">${esc(gs[0].type)}</div></div><div>${gs.map(g=>`<span class="gv">${g.part==='text'?'<small>текст </small>':g.part==='grammar'?'<small>грам. </small>':''}${g.value}</span>`).join('')}</div></div>`}).join('')).join('');
+return `<div class="c row"><div class="g sm">Общий средний балл</div><div class="big">${fmt(avg(G))}</div></div>
+<h3>Динамика среднего балла</h3><div class="c"><svg viewBox="0 0 300 80" width="100%"><polyline points="${xy}" fill="none" stroke="#8B5CF6" stroke-width="3" stroke-linejoin="round"/>${pts.length===1?`<circle cx="150" cy="${70-(pts[0]-2)*20}" r="4" fill="#C4B5FD"/>`:''}</svg></div>
+<h3>Распределение оценок</h3><div class="c"><div class="bars">${dist.map((c,i)=>`<div><i style="height:${c/mx*80}px"></i>${c}<br>«${i+2}»</div>`).join('')}</div></div>
+<h3>По предметам</h3>${per.map(x=>`<div class="c"><div class="row"><b class="g">${esc(x.s.name)}</b><b>${fmt(x.a)}</b></div><div class="pb"><i style="width:${x.a/5*100}%;background:${x.s.color}"></i></div></div>`).join('')}
+${weak.length?'<h3>Нужно больше внимания</h3>'+weak.map(x=>`<div class="c row"><i class="dot" style="background:${x.s.color}"></i><b class="g">${esc(x.s.name)}</b><span class="tag bad">${fmt(x.a)}</span></div>`).join(''):''}
+<h3>История оценок</h3>${hist}`}
+function render(){$('#main').innerHTML=({home:vHome,sched:vSched,hw:vHw,stats:vStats})[tab]()+(idb?'':'<p class="sm" style="color:var(--bad)">Хранилище браузера недоступно: данные пропадут после закрытия страницы.</p>');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.id===tab))}
+/* --- формы --- */
+function fHw(id){if(!act().length)return need();const h=S.homework.find(x=>x.id===id)||{status:'new',priority:'normal',due:''};
+sheet(`<h3>${id?'Задание':'Новое задание'}</h3><form data-f="hw"><input type="hidden" name="id" value="${id||''}"><label>Предмет<select name="subjectId">${opts(S.subjects.filter(s=>!s.archived||s.id===h.subjectId),h.subjectId)}</select></label><label>Название<input name="title" required value="${esc(h.title)}"></label><label>Срок сдачи<input type="date" name="due" value="${h.due}"></label><label>Подробности<textarea name="details" rows="3">${esc(h.details)}</textarea></label><label>Статус<select name="status">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${k===h.status?' selected':''}>${v}</option>`).join('')}</select></label><label class="ck"><input type="checkbox" name="prio"${h.priority==='high'?' checked':''}> Важное</label><button class="pr">Сохранить</button>${id?`<button type="button" class="dg" data-a="delhw" data-id="${id}">Удалить</button>`:''}</form>`)}
+function fLesson(id){if(!act().length)return need();const l=S.lessons.find(x=>x.id===id)||{day,n:1},hw=id?S.homework.filter(h=>h.subjectId===l.subjectId&&h.status!=='done').sort(cmp):[];
+sheet(`<h3>${id?'Урок':'Новый урок'}</h3><form data-f="lesson"><input type="hidden" name="id" value="${id||''}"><label>Предмет<select name="subjectId">${opts(S.subjects.filter(s=>!s.archived||s.id===l.subjectId),l.subjectId)}</select></label><label>День<select name="day">${DAYS.map((x,i)=>`<option value="${i}"${i===l.day?' selected':''}>${x}</option>`).join('')}</select></label><label>Номер урока<select name="n">${BELLS.map((b,i)=>`<option value="${i+1}"${i+1===l.n?' selected':''}>${i+1} · ${b[0]}–${b[1]}</option>`).join('')}</select></label><label>Кабинет<input name="room" value="${esc(l.room)}"></label><label>Учитель<input name="teacher" value="${esc(l.teacher)}"></label><label>Заметки<textarea name="note" rows="2">${esc(l.note)}</textarea></label><button class="pr">Сохранить</button>${id?`<button type="button" class="dg" data-a="dellesson" data-id="${id}">Удалить урок</button>`:''}</form>${hw.length?'<h3>Задания по предмету</h3>'+hw.map(hc).join(''):''}`)}
+function fGrade(){if(!act().length)return need();const vs=n=>`<select name="${n}">${[5,4,3,2].map(v=>`<option>${v}</option>`).join('')}</select>`;
+sheet(`<h3>Новая оценка</h3><form data-f="grade"><label>Предмет<select name="subjectId">${opts(act())}</select></label><label>Тип работы<select name="type">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label><label>Дата<input type="date" name="date" value="${today()}"></label><label id="g1">Оценка${vs('v')}</label><div id="g2" hidden><label>За текст${vs('vt')}</label><label>За грамматику${vs('vg')}</label></div><button class="pr">Сохранить</button></form>`)}
+function fSub(id){const s=sub(id)||{name:'',color:COL[S.subjects.length%COL.length]},g=id?S.grades.filter(x=>x.subjectId===id):[];
+sheet(`<h3>${id?'Предмет':'Новый предмет'}</h3>${id?`<p class="sm">Средний балл: ${fmt(avg(g))} · оценок: ${g.length} · заданий: ${S.homework.filter(h=>h.subjectId===id).length}</p>`:''}<form data-f="sub"><input type="hidden" name="id" value="${id||''}"><label>Название<input name="name" required value="${esc(s.name)}"></label><label>Учитель<input name="teacher" value="${esc(s.teacher)}"></label><label>Цвет<input type="color" name="color" value="${s.color}"></label><button class="pr">Сохранить</button>${id?`<button type="button" class="sec" data-a="archsub" data-id="${id}">${s.archived?'Вернуть из архива':'Архивировать'}</button><button type="button" class="dg" data-a="delsub" data-id="${id}">Удалить полностью</button>`:''}</form>`)}
+const fSettings=()=>sheet(`<h3>Предметы</h3>${S.subjects.map(s=>`<div class="c row" data-a="sub" data-id="${s.id}"><i class="dot" style="background:${s.color}"></i><b class="g">${esc(s.name)}</b>${s.archived?'<span class="tag">архив</span>':''}</div>`).join('')}<button class="sec" data-a="addsub">+ Предмет</button><h3 style="margin-top:20px">Данные</h3><button class="sec" data-a="export">Экспорт (JSON)</button><button class="sec" data-a="import">Импорт</button><p class="sm">Данные хранятся только в этом браузере (IndexedDB). Делайте экспорт, чтобы не потерять их.</p>`);
+/* --- действия --- */
+const A={tab:el=>{tab=el.dataset.id;render()},day:el=>{day=+el.dataset.id;render()},hf:el=>{hf=el.dataset.id;render()},
+lesson:el=>fLesson(el.dataset.id),hw:el=>fHw(el.dataset.id),sub:el=>fSub(el.dataset.id),close:closeSheet,settings:fSettings,
+fav:el=>{const h=S.homework.find(x=>x.id===el.dataset.id);put('homework',{...h,fav:!h.fav});render()},
+fab:()=>sheet('<h3>Быстрое добавление</h3><button class="sec" data-a="addhw">Домашнее задание</button><button class="sec" data-a="addgr">Оценка</button><button class="sec" data-a="addles">Урок в расписание</button><button class="sec" data-a="addsub">Предмет</button>'),
+addhw:()=>fHw(),addgr:fGrade,addles:()=>fLesson(),addsub:()=>fSub(),
+delhw:el=>{del('homework',el.dataset.id);done()},dellesson:el=>{del('lessons',el.dataset.id);done()},
+work:el=>{const gs=S.grades.filter(g=>g.workId===el.dataset.id),s=sub(gs[0].subjectId)||NO;sheet(`<h3>${esc(s.name)}</h3><p class="sm">${esc(gs[0].type)} · ${fd(gs[0].date)}</p>${gs.map(g=>`<div class="c">${g.part==='text'?'За текст':g.part==='grammar'?'За грамматику':'Оценка'}: <b>${g.value}</b></div>`).join('')}<button class="dg" data-a="delwork" data-id="${el.dataset.id}">Удалить</button>`)},
+delwork:el=>{S.grades.filter(g=>g.workId===el.dataset.id).forEach(g=>del('grades',g.id));done()},
+archsub:el=>{const s=sub(el.dataset.id);put('subjects',{...s,archived:!s.archived});done()},
+delsub:el=>sure(el,()=>{const id=el.dataset.id;['lessons','homework','grades'].forEach(n=>S[n].filter(x=>x.subjectId===id).forEach(x=>del(n,x.id)));del('subjects',id);done()}),
+export:()=>sheet(`<h3>Экспорт</h3><p class="sm">Скопируйте текст и сохраните его в заметках. Для восстановления вставьте его в «Импорт».</p><textarea id="ex" rows="8" readonly>${esc(JSON.stringify({app:'SchoolOS',version:1,exported:new Date().toISOString(),data:S}))}</textarea><button class="pr" data-a="copy">Копировать</button>`),
+copy:el=>{const t=$('#ex');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}el.textContent='Скопировано'},
+import:()=>sheet('<h3>Импорт</h3><p class="sm">Вставьте резервную копию. Текущие данные будут заменены.</p><textarea id="im" rows="8"></textarea><p id="er" class="sm" style="color:var(--bad)"></p><button class="dg" data-a="doimport">Заменить данные</button>'),
+doimport:async el=>{let o;try{o=JSON.parse($('#im').value);if(o.app!=='SchoolOS'||o.version!==1||!STORES.every(n=>Array.isArray(o.data[n])&&o.data[n].every(x=>x&&typeof x.id==='string')))throw 0}catch(e){$('#er').textContent='Файл не подходит: неверная структура или версия. Данные не изменены.';return}
+if(!el.dataset.sure){el.dataset.sure=1;el.textContent='Точно заменить? Нажмите ещё раз';return}await replaceAll(o.data);done()}};
+const H={hw:f=>{const o=S.homework.find(x=>x.id===f.id)||{id:uid(),fav:false};put('homework',{...o,subjectId:f.subjectId,title:f.title.trim(),due:f.due,details:f.details,status:f.status,priority:f.prio?'high':'normal'});done()},
+lesson:f=>{const d=+f.day,n=+f.n;S.lessons.filter(x=>x.day===d&&x.n===n&&x.id!==f.id).forEach(x=>del('lessons',x.id));put('lessons',{...(S.lessons.find(x=>x.id===f.id)||{id:uid()}),subjectId:f.subjectId,day:d,n,room:f.room.trim(),teacher:f.teacher,note:f.note});day=d;done()},
+sub:f=>{put('subjects',{...(sub(f.id)||{id:uid(),color:COL[S.subjects.length%COL.length]}),name:f.name.trim(),teacher:f.teacher,color:f.color});done()},
+grade:f=>{const w=uid(),b={workId:w,subjectId:f.subjectId,type:f.type,date:f.date||today()};f.type==='Диктант'?(put('grades',{...b,id:uid(),value:+f.vt,part:'text'}),put('grades',{...b,id:uid(),value:+f.vg,part:'grammar'})):put('grades',{...b,id:uid(),value:+f.v});done()}};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||(el.dataset.a==='close'&&e.target!==el))return;A[el.dataset.a]?.(el)});
+document.addEventListener('submit',e=>{e.preventDefault();H[e.target.dataset.f](Object.fromEntries(new FormData(e.target)))});
+document.addEventListener('change',e=>{if(e.target.name==='type'){const d=e.target.value==='Диктант';$('#g1').hidden=d;$('#g2').hidden=!d}});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+try{navigator.storage?.persist?.()}catch(e){}
+(async()=>{await open();if(idb)for(const n of STORES)S[n]=await all(n);render()})();
+</script></body></html>
